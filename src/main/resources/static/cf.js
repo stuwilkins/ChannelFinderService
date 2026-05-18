@@ -12,6 +12,10 @@ function doReq(suffix, opts) {
     opts = opts || {};
     opts.headers = opts.headers || new Headers();
     opts.cache = "no-cache";
+    // Send the browser's session cookie so the request is authenticated when
+    // OIDC login is enabled on the server. Harmless when it isn't — the cookie
+    // simply won't exist.
+    opts.credentials = opts.credentials || "same-origin";
     if(opts.json) {
         opts.body = JSON.stringify(opts.json);
         opts.headers.append("Content-Type", "application/json");

@@ -48,6 +48,11 @@ For using docker containers there is a barebones [docker compose file](./compose
     * JDK 25
     * Elastic version 8.18.x
     * **For authN/authZ using LDAP:** LDAP server, e.g. OpenLDAP
+    * **For authN/authZ using OAuth2 / OIDC (optional):** an OAuth2/OIDC
+      identity provider, e.g. Microsoft Entra ID (Azure AD), Keycloak. See
+      the *OAuth2 / OIDC* section of the [configuration
+      docs](https://channelfinder.readthedocs.io/en/latest/config.html#oauth2-oidc)
+      for setup.
 
 #### Setup Elasticsearch
 
@@ -85,6 +90,15 @@ java -Dspring.config.location=file:./application.properties -jar ChannelFinder-*
 The default authentication includes an embedded ldap server with users and roles defined in
 the [`cf.ldif`](src/main/resources/cf.ldif) file.
 Note that `cf.ldif` contains **default credentials** and should only be used during testing and evaluation.
+
+ChannelFinder also supports OAuth2 bearer JWTs for API clients and the OIDC
+authorization-code flow for the bundled static admin UI. Both are off by
+default and can be enabled independently alongside the existing LDAP / demo
+providers; group names resolved from JWT/OIDC claims map onto the same
+`admin-groups` / `channel-groups` / `property-groups` / `tag-groups`
+lists. See the *OAuth2 / OIDC* section of the [configuration
+docs](https://channelfinder.readthedocs.io/en/latest/config.html#oauth2-oidc)
+for the property keys and an Azure AD walkthrough.
 
 ### Verification
 

@@ -245,7 +245,45 @@ function addTagProp(tp) {
     })
 }
 
+/* Render the Authentication pane. Calls /ui/me (only registered when OIDC
+ * login is enabled server-side): 200 => signed in, 401 => signed out but
+ * OIDC available, 404 => OIDC not configured (hide the pane).
+ */
+function updateAuthPane() {
+    const pane = document.getElementById("authpane");
+    if(!pane) return;
+    const status = document.getElementById("authstatus");
+    const actions = document.getElementById("authactions");
+    actions.innerText = "";
+
+    fetch("/ui/me", {credentials: "same-origin", cache: "no-cache"})
+    .then(resp => {
+        if(resp.status === 404) {
+            pane.style.display = "none";
+            return;
+        }
+        if(resp.ok) {
+            return resp.json().then(body => {
+                status.innerText = "Signed in as " + body.name;
+                const logout = document.createElement("a");
+                logout.href = "/logout";
+                logout.innerText = "Sign out";
+                actions.appendChild(logout);
+            });
+        }
+        status.innerText = "Not signed in";
+        const login = document.createElement("a");
+        login.href = "/oauth2/authorization/cf-oidc";
+        login.innerText = "Sign in";
+        actions.appendChild(login);
+    })
+    .catch(() => {
+        pane.style.display = "none";
+    });
+}
+
 window.onload = function() {
+    updateAuthPane();
     updateInfo();
     updateTagProp();
 }
